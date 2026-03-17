@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أرشيف أساطير SMP</title>
+    <style>
+        :root {
+            --primary: #ff0000;
+            --mc-green: #55ff55;
+            --discord: #5865F2;
+            --bg: #0d0d0d;
+            --card: #1a1a1a;
+            --text: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Sidebar - ديسكورد */
+        .sidebar {
+            width: 280px;
+            background: var(--card);
+            padding: 30px 20px;
+            border-left: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .discord-btn {
+            background-color: var(--discord);
+            color: white;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .main-content { flex: 1; padding: 40px; }
+        header { text-align: center; margin-bottom: 40px; }
+        header h1 span { color: var(--mc-green); }
+
+        .archive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .channel-archive {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid #333;
+        }
+
+        .channel-top {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+        }
+
+        .channel-top img { width: 65px; height: 65px; border-radius: 12px; border: 2px solid var(--mc-green); }
+
+        .channel-main-link {
+            display: block;
+            background: #222;
+            color: #fff;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--mc-green);
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .links-list { list-style: none; padding: 0; max-height: 400px; overflow-y: auto; margin-top: 15px; }
+        .link-item { 
+            background: #222; 
+            margin-bottom: 10px; 
+            padding: 12px; 
+            border-radius: 8px; 
+            border-right: 4px solid var(--mc-green);
+        }
+        .link-item a { color: #eee; text-decoration: none; font-size: 0.9rem; display: block; }
+
+        @media (min-width: 768px) {
+            body { flex-direction: row-reverse; }
+            .sidebar { height: 100vh; position: sticky; top: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2 style="text-align: center; margin: 0;">المجتمع 🥶</h2>
+        <div style="background: #111; padding: 20px; border-radius: 15px; border: 1px solid var(--discord); text-align: center;">
+            <p style="color: #ccc; font-size: 0.9rem; margin-bottom: 15px;">ديسكورد Rebutaco الرسمي</p>
+            <a href="https://discord.gg/CgjyqzPH" target="_blank" class="discord-btn">دخول السيرفر</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header>
+            <h1>أرشيف <span>أساطير SMP</span></h1>
+        </header>
+
+        <div class="archive-grid">
+            
+            <div class="channel-archive">
+                <div class="channel-top">
+                    <img src="https://unavatar.io/youtube/Rebutaco-Test" alt="Rebutaco">
+                    <div style="flex: 1;">
+                        <h3 style="margin: 0;">Rebutaco 🥶</h3>
+                        <a href="https://www.youtube.com/@Rebutaco-Test" target="_blank" class="channel-main-link">زيارة القناة الرسمية</a>
+                    </div>
+                </div>
+                <div id="rebutaco-links" class="links-list">جاري جلب الفيديوهات...</div>
+            </div>
+
+            <div class="channel-archive">
+                <div class="channel-top">
+                    <img src="https://unavatar.io/youtube/CRAFTS-s4k" alt="CRAFTS">
+                    <div style="flex: 1;">
+                        <h3 style="margin: 0;">CRAFTS</h3>
+                        <a href="https://www.youtube.com/@CRAFTS-s4k" target="_blank" class="channel-main-link">زيارة القناة الرسمية</a>
+                    </div>
+                </div>
+                <div id="crafts-links" class="links-list">جاري جلب الفيديوهات...</div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        async function fetchVideos(channelId, containerId) {
+            const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`;
+            const proxyUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+            
+            try {
+                const response = await fetch(proxyUrl);
+                const data = await response.json();
+                const container = document.getElementById(containerId);
+                container.innerHTML = '';
+                
+                if (data.items) {
+                    data.items.slice(0, 10).forEach(item => {
+                        container.innerHTML += `
+                            <div class="link-item">
+                                <a href="${item.link}" target="_blank">🎬 ${item.title}</a>
+                            </div>`;
+                    });
+                }
+            } catch (e) {
+                document.getElementById(containerId).innerHTML = 'خطأ في الاتصال';
+            }
+        }
+
+        // المعرفات الصحيحة للقنوات بناءً على الروابط
+        fetchVideos('UC-W60D8eLh8vX6uU8z9j_fA', 'rebutaco-links');
+        fetchVideos('UCb5hPj_26_lW76_J4t03vAQ', 'crafts-links'); 
+    </script>
+</body>
+</html>
